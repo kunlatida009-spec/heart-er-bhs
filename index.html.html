@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a43">
+<title>HEART-ER Calculator v2.1</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6fb;--surface:#fff;--ink:#172b4d;--muted:#62738a;--line:#dce5f0;
+  --navy:#163a63;--blue:#2463a6;--blue-soft:#eaf2fb;--teal:#087e8b;
+  --red:#b42318;--red-bg:#fff0ee;--orange:#b54708;--orange-bg:#fff4e5;
+  --yellow:#805b00;--yellow-bg:#fff8db;--green:#216e39;--green-bg:#edf8ef;
+  --shadow:0 8px 28px rgba(20,48,80,.08);--radius:18px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Noto Sans Thai",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+.field,.choice,input{scroll-margin-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input{font:inherit}
+button{touch-action:manipulation}
+.app{width:min(100%,920px);margin:auto;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+.topbar{padding:12px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:15px;background:linear-gradient(145deg,#1c568b,#102a43);color:white;display:grid;place-items:center;font-size:22px;font-weight:800;box-shadow:0 5px 14px #163a6330}
+h1{font-size:clamp(20px,4vw,27px);line-height:1.2;margin:0;color:var(--navy)}
+.subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+.version{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--blue);background:var(--blue-soft);padding:6px 9px;border-radius:99px;white-space:nowrap}
+.notice{border:1px solid #f0d58b;background:#fff9e9;color:#6d5100;border-radius:12px;padding:8px 12px;font-size:12.5px;margin-bottom:10px}
+.notice strong{display:block;margin-bottom:3px}
+.result{position:sticky;top:env(safe-area-inset-top);z-index:10;background:#eaf0f6;border:1px solid #d7e1ed;border-radius:16px;padding:10px 14px;margin:0 0 8px;box-shadow:var(--shadow);transition:background .2s}
+.advice{padding:2px 4px 14px;font-size:13px;color:#35516f}
+.advice .result-action{margin:0 0 5px;font-size:13.5px}
+.advice .result-meta{margin:0}
+.advice.red{color:#7a1711}.advice.high{color:#793500}.advice.mid{color:#5c4500}.advice.low{color:#174d28}
+.result.red{background:var(--red-bg);border-color:#f1b8b2;color:#7a1711}
+.result.high{background:var(--orange-bg);border-color:#f2c38c;color:#793500}
+.result.mid{background:var(--yellow-bg);border-color:#ead58a;color:#5c4500}
+.result.low{background:var(--green-bg);border-color:#b8dfbf;color:#174d28}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.result-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.result-status{font-size:16px;font-weight:800;line-height:1.25;margin-top:3px}
+.score{font-size:26px;font-weight:850;white-space:nowrap;line-height:1}
+.score small{font-size:12px;font-weight:650;opacity:.7}
+.score-parts{font-size:12px;margin-top:4px;opacity:.85;overflow-wrap:anywhere}
+.result-action{font-size:13px;margin:9px 0 0;font-weight:600}
+.result-meta{font-size:12px;margin-top:7px;opacity:.85}
+.progress-wrap{height:4px;background:#dce5ef;border-radius:10px;overflow:hidden;margin-top:8px}
+.progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.section{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 14px;box-shadow:0 3px 12px rgba(20,48,80,.035);overflow:hidden}
+.section-head{padding:15px 17px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)}
+.step{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:14px;flex:none}
+.section-head h2{font-size:16px;margin:0;color:var(--navy)}
+.section-head p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.section-body{padding:2px 17px 12px}
+.field{padding:13px 0;border-bottom:1px solid #edf1f6}
+.field:last-child{border-bottom:0}
+.field-label{font-size:14px;font-weight:700;margin-bottom:8px}
+.help{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.5}
+.segment{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.segment.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choice{min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:9px 10px;font-size:14px;font-weight:650;cursor:pointer;transition:.15s}
+.choice[aria-pressed=true]{border-color:var(--blue);background:var(--blue-soft);color:#164e85;box-shadow:inset 0 0 0 1px var(--blue)}
+.choice.yes[aria-pressed=true]{border-color:var(--red);background:var(--red-bg);color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.choice:focus-visible,.reset:focus-visible,input:focus-visible{outline:3px solid #69a7ef;outline-offset:2px}
+input[type=number]{width:100%;min-height:49px;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;background:#fff;color:var(--ink);font-size:17px}
+.subhead{padding:11px 17px;background:#f5f8fc;color:#385675;font-size:13px;font-weight:800;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details{margin-top:6px;font-size:12px;color:var(--muted)}summary{cursor:pointer;color:var(--blue);font-weight:700;min-height:32px;display:flex;align-items:center}details p{margin:2px 0 4px;line-height:1.55}
+.subhead2{grid-column:1/-1;padding:10px 0 4px;font-size:12.5px;font-weight:800;color:#385675;border-top:1px solid var(--line)}
+.counter{font-size:12px;color:var(--muted);font-weight:600;margin-left:auto}
+.tnote{font-size:12px;color:var(--blue);background:var(--blue-soft);padding:9px 11px;border-radius:10px;margin-top:8px}
+.incomplete{color:var(--orange);font-weight:700}
+.actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin:16px 0}
+.reset{min-height:48px;border:1.5px solid #9aadc2;border-radius:13px;background:#fff;color:#35516f;font-weight:700;padding:10px 16px;cursor:pointer}
+.print{min-height:48px;border:0;border-radius:13px;background:var(--navy);color:#fff;font-weight:700;padding:10px 18px;cursor:pointer}
+.footer{font-size:12px;color:var(--muted);padding:4px 3px 18px}
+.footer p{margin:6px 0}
+.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:800;background:#edf2f7;color:#496078;margin-left:5px}
+@media(min-width:700px){
+ .app{padding-left:24px;padding-right:24px}
+ .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .section{margin-bottom:0}
+ .section.wide{grid-column:1/-1}
+ .section.wide .section-body{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+ .section.wide .subhead{grid-column:1/-1}
+ .result{padding:18px 20px}
+}
+@media(max-width:390px){
+ .app{padding-left:11px;padding-right:11px}
+ .topbar{align-items:flex-start}
+ .version{font-size:10px}
+ .section-head{padding:13px}
+ .section-body{padding-left:13px;padding-right:13px}
+ .choice{font-size:13px;padding:8px 6px}
+ .score{font-size:25px}
+}
+@media print{
+ body{background:white}.app{max-width:none;padding:0}.topbar{padding-top:0}
+ .result{position:static;box-shadow:none}.actions,.notice .no-print{display:none}
+ .section{break-inside:avoid;box-shadow:none}.choice{min-height:34px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+ <header class="topbar">
+  <div class="brand"><div class="logo">H</div><div><h1>HEART-ER Calculator</h1><div class="subtitle">Chest pain risk assessment · ER</div></div></div>
+  <span class="version">v2.1</span>
+ </header>
+ <section class="result" id="result" aria-live="polite" aria-atomic="true">
+  <div class="result-top"><div><div class="result-label">ผลการประเมิน</div><div class="result-status" id="status">กรุณากรอกข้อมูล</div></div><div class="score" id="score">— <small>/ 10</small></div></div>
+  <div class="score-parts" id="parts">H — · E — · A — · R — · T —</div>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+ </section>
+ <div class="advice" id="advice">
+  <div class="result-action" id="action">ระบบจะแสดงผลเมื่อกรอกข้อมูลที่จำเป็นครบถ้วน</div>
+  <div class="result-meta" id="meta">ข้อมูลที่ยังไม่ได้กรอกจะแสดงที่นี่</div>
+ </div>
+ <div class="form-grid">
+  <section class="section">
+   <div class="section-head"><span class="step">1</span><div><h2>ข้อมูลพื้นฐาน</h2><p>เลือกเพศและระบุอายุ</p></div><span class="counter" id="basicCount">0/2</span></div>
+   <div class="section-body">
+    <div class="field"><div class="field-label">เพศ</div><div class="segment" id="sexOptions">
+     <button class="choice" data-key="sex" data-value="M" aria-pressed="false">ชาย</button><button class="choice" data-key="sex" data-value="F" aria-pressed="false">หญิง</button>
+    </div></div>
+    <div class="field"><label class="field-label" for="age">อายุ (ปี)</label><input id="age" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="ระบุอายุ"></div>
+   </div>
+  </section>
+  <section class="section">
+   <div class="section-head"><span class="step">2</span><div><h2>Red flag screening</h2><p>ประเมินก่อน HEART Score</p></div><span class="counter" id="rfCount">0/5</span></div>
+   <div class="section-body" id="rfFields"></div>
+  </section>
+  <section class="section wide">
+   <div class="section-head"><span class="step">3</span><div><h2>HEART Score</h2><p>ประเมินองค์ประกอบทั้ง 5 ด้าน</p></div><span class="counter" id="heartCount">0/5</span></div>
+   <div class="section-body">
+    <div class="field"><div class="field-label">H · History <span class="pill">0–2</span><span class="help">ลักษณะประวัติ/อาการที่สงสัย ACS</span><details><summary>ดูเกณฑ์</summary><p>0 = ส่วนใหญ่ไม่จำเพาะ ACS · 1 = ผสมกัน · 2 = ส่วนใหญ่จำเพาะ ACS (กดแน่นกลางอก ร้าวไหล่/กราม/แขน สัมพันธ์กับการออกแรง เหงื่อออก คลื่นไส้ ดีขึ้นด้วย nitrate)</p></details></div>
+     <div class="segment three" id="hOptions"></div>
+    </div>
+    <div class="field"><div class="field-label">E · ECG <span class="pill">0–2</span><span class="help">ผลคลื่นไฟฟ้าหัวใจ</span><details><summary>ดูเกณฑ์</summary><p>0 = ปกติ · 1 = non-specific repolarization, LBBB, LVH, paced rhythm, ยา digoxin · 2 = ST deviation ที่มีนัยสำคัญ</p></details></div>
+     <div class="segment three" id="eOptions"></div>
+    </div>
+    <div class="field"><label class="field-label" for="tn">T · hs-Troponin I (ng/L) <span class="pill">0–2</span></label><input id="tn" type="number" inputmode="decimal" min="0" step="any" placeholder="ระบุค่า hs-TnI"><div class="tnote" id="tnote">เลือกเพศก่อน ระบบจะแสดงเกณฑ์ hs-TnI ที่ใช้</div></div>
+   </div>
+   <div class="subhead">R · Risk factors — ต้องตอบครบ 10 ข้อ</div>
+   <div class="section-body" id="riskFields"></div>
+  </section>
+ </div>
+ <div class="actions"><button class="reset" id="reset" type="button">↺ เริ่มเคสใหม่</button><button class="print" id="print" type="button">พิมพ์ผลประเมิน</button></div>
+ <footer class="footer">
+  <p><strong>ข้อควรระวังทางคลินิก:</strong> หากพบ Red flag ให้แจ้งแพทย์/ดำเนินการตามระบบฉุกเฉินของหน่วยงานทันที ไม่ต้องรอกรอก HEART Score ให้ครบ</p>
+  <p>คะแนน HEART และผลลัพธ์นี้เป็นข้อมูลประกอบการประเมิน ไม่ใช้แทน clinical judgment, ECG/serial troponin protocol หรือคำสั่งแพทย์ การตัดสินใจรักษา/จำหน่ายเป็นของแพทย์</p>
+  <p>ข้อมูลที่กรอกประมวลผลภายในเบราว์เซอร์ ไม่บันทึกหรือส่งออกจากอุปกรณ์โดยอัตโนมัติ · ไม่กรอกข้อมูลระบุตัวบุคคล</p>
+  <p>HEART-ER Calculator v2.1 · รพ.กรุงเทพสุราษฎร์ · ใช้เกณฑ์คำนวณเดียวกับ Excel Calculator v1.0</p>
+ </footer>
+</main>
+<script>
+"use strict";
+const CFG={urlM:34.2,urlF:15.6,mult:3,age1:45,age2:65,r1:1,r2:3,lowMax:3,intMax:6};
+const RF=[
+ "ECG ST-segment elevation / STEMI pattern (หรือ new LBBB ร่วมอาการสงสัย ACS)",
+ "Hemodynamic ไม่คงที่ (เช่น SBP < 90 mmHg, ช็อก, ซึม/สับสนเฉียบพลัน)",
+ "Arrhythmia รุนแรง (เช่น VT/VF, complete AV block, brady/tachycardia ที่ไม่คงที่)",
+ "เจ็บอกต่อเนื่องไม่ทุเลา ร่วมกับ ECG เปลี่ยนแปลงต่อเนื่อง",
+ "ภาวะหัวใจล้มเหลวเฉียบพลัน / pulmonary edema"
+];
+const RISK=["ความดันโลหิตสูง (HTN)","ไขมันในเลือดสูง","เบาหวาน (DM)","อ้วน (BMI > 30)","สูบบุหรี่ (ปัจจุบัน หรือเลิกไม่เกิน 3 เดือน)","ประวัติครอบครัวโรคหัวใจ/หลอดเลือด (พ่อแม่/พี่น้อง อายุ < 65 ปี)"];
+const DIS=["เคยเป็นกล้ามเนื้อหัวใจขาดเลือด (MI)","เคยทำ PCI หรือ CABG","เคยเป็น stroke / TIA","โรคหลอดเลือดแดงส่วนปลาย (PAD)"];
+const HL=["0 · สงสัยน้อย","1 · ปานกลาง","2 · สงสัยมาก"];
+const EL=["0 · ปกติ","1 · Non-specific","2 · ST deviation"];
+const state={sex:null,age:"",tn:"",h:null,e:null,rf:Array(5).fill(null),risk:Array(6).fill(null),dis:Array(4).fill(null)};
+const $=id=>document.getElementById(id);
+function makeYesNo(items,key){
+ return items.map((label,i)=>`<div class="field"><div class="field-label">${label}</div><div class="segment">
+ <button type="button" class="choice yes" data-array="${key}" data-index="${i}" data-value="1" aria-pressed="false">ใช่</button>
+ <button type="button" class="choice" data-array="${key}" data-index="${i}" data-value="0" aria-pressed="false">ไม่ใช่</button>
+ </div></div>`).join("");
+}
+function makeOptions(items,key){
+ return items.map((label,i)=>`<button type="button" class="choice" data-key="${key}" data-value="${i}" aria-pressed="false">${label}</button>`).join("");
+}
+$("rfFields").innerHTML=makeYesNo(RF,"rf");
+$("riskFields").innerHTML=makeYesNo(RISK,"risk")+'<div class="subhead2">โรคหลอดเลือดแดงแข็งตัว (ตอบใช่ 1 ข้อขึ้นไป → R = 2)</div>'+makeYesNo(DIS,"dis");
+$("hOptions").innerHTML=makeOptions(HL,"h");
+$("eOptions").innerHTML=makeOptions(EL,"e");
+function countAnswered(arr){return arr.filter(v=>v!==null).length}
+function calculate(){
+ const age=state.age===""?null:Number(state.age),tn=state.tn===""?null:Number(state.tn);
+ const validAge=age!==null&&Number.isFinite(age)&&age>=0&&age<=120;
+ const validTn=tn!==null&&Number.isFinite(tn)&&tn>=0;
+ const rfYes=countAnswered(state.rf.filter(v=>v===true));
+ const rfAnswered=countAnswered(state.rf);
+ const ageScore=validAge?(age>=CFG.age2?2:(age>=CFG.age1?1:0)):null;
+ const riskAnswered=countAnswered(state.risk)+countAnswered(state.dis);
+ const riskYes=countAnswered(state.risk.filter(v=>v===true));
+ const disYes=countAnswered(state.dis.filter(v=>v===true));
+ const riskScore=riskAnswered===10?((disYes>=1||riskYes>=CFG.r2)?2:(riskYes>=CFG.r1?1:0)):null;
+ let tScore=null;
+ if(validTn&&state.sex){const upper=state.sex==="M"?CFG.urlM:CFG.urlF;tScore=tn<=upper?0:(tn<=upper*CFG.mult?1:2)}
+ const missing=[];
+ if(!state.sex)missing.push("เพศ");
+ if(!validAge)missing.push("อายุ");
+ if(rfAnswered<5)missing.push(`Red flag (${5-rfAnswered} ข้อ)`);
+ if(state.h===null)missing.push("H");
+ if(state.e===null)missing.push("E");
+ if(riskAnswered<10)missing.push(`R (${10-riskAnswered} ข้อ)`);
+ if(!validTn)missing.push("hs-TnI");
+ const scores=[state.h,state.e,ageScore,riskScore,tScore];
+ const total=scores.every(v=>v!==null)?scores.reduce((a,b)=>a+b,0):null;
+ let group=null;
+ if(rfYes>0)group="red";
+ else if(rfAnswered===5&&total!==null)group=total<=CFG.lowMax?"low":(total<=CFG.intMax?"mid":"high");
+ return {ageScore,riskScore,tScore,total,scores,group,rfYes,rfAnswered,riskAnswered,missing,validAge,validTn};
+}
+function setPressed(){
+ document.querySelectorAll("[data-key]").forEach(b=>b.setAttribute("aria-pressed",String(state[b.dataset.key]=== (b.dataset.key==="sex"?b.dataset.value:Number(b.dataset.value)))));
+ document.querySelectorAll("[data-array]").forEach(b=>{
+  const val=b.dataset.value==="1",selected=state[b.dataset.array][Number(b.dataset.index)]===val;
+  b.setAttribute("aria-pressed",String(selected));
+ });
+}
+function update(){
+ const r=calculate(),res=$("result");
+ res.className="result"+(r.group?" "+r.group:"");$("advice").className="advice"+(r.group?" "+r.group:"");
+ const labels={red:"RED FLAG · VERY HIGH RISK",high:"HIGH RISK",mid:"INTERMEDIATE RISK",low:"LOW RISK"};
+ const actions={
+  red:"พบ Red flag: แจ้งแพทย์ ER/ดำเนินการตาม emergency pathway ทันที ไม่ต้องรอคะแนน HEART ครบ",
+  high:"แจ้งแพทย์ทันที · พิจารณาปรึกษาอายุรแพทย์หัวใจ / admit และ monitor EKG ต่อเนื่อง ตามแนวทางที่หน่วยงานรับรอง",
+  mid:"แจ้งแพทย์ · ติดตาม serial hs-TnI และ ECG ตามเกณฑ์ที่กำหนด และประเมินซ้ำก่อนตัดสินใจจำหน่าย",
+  low:"แจ้งแพทย์เพื่อประเมินต่อ · พิจารณา serial hs-TnI/ECG ตามเกณฑ์ที่ Cardiology กำหนดก่อนตัดสินใจจำหน่าย"
+ };
+ $("status").textContent=r.group?labels[r.group]:"ข้อมูลไม่ครบ / ยังประเมินกลุ่มเสี่ยงไม่ได้";
+ $("score").innerHTML=(r.total===null?"—":r.total)+' <small>/ 10</small>';
+ $("parts").textContent=`H ${r.scores[0]??"—"} · E ${r.scores[1]??"—"} · A ${r.scores[2]??"—"} · R ${r.scores[3]??"—"} · T ${r.scores[4]??"—"}`;
+ $("action").textContent=r.group?actions[r.group]:"กรอกข้อมูลที่จำเป็นให้ครบ ระบบจึงจะแสดงกลุ่มความเสี่ยง (ยกเว้นพบ Red flag ซึ่งจะแจ้งเตือนทันที)";
+ $("meta").textContent=r.rfYes>0?"⚠ พบ Red flag อย่างน้อย 1 ข้อ · ดำเนินการทันที":(r.missing.length?"ยังไม่ได้กรอก: "+r.missing.join(", "):"ข้อมูลครบตามช่องที่กำหนด");
+ const answered=(state.sex?1:0)+(r.validAge?1:0)+r.rfAnswered+(state.h!==null?1:0)+(state.e!==null?1:0)+(r.validTn?1:0)+r.riskAnswered;
+ const totalFields=2+5+2+1+10;
+ $("progress").style.width=(answered/totalFields*100)+"%";
+ $("basicCount").textContent=(Number(!!state.sex)+Number(r.validAge))+"/2";
+ $("rfCount").textContent=r.rfAnswered+"/5";
+ $("heartCount").textContent=(Number(state.h!==null)+Number(state.e!==null)+Number(r.tScore!==null)+Number(r.ageScore!==null)+Number(r.riskScore!==null))+"/5";
+ if(state.sex){const u=state.sex==="M"?CFG.urlM:CFG.urlF;$("tnote").textContent=`เกณฑ์ hs-TnI (${state.sex==="M"?"ชาย":"หญิง"}): 0 = ≤ ${u.toFixed(1)} · 1 = > ${u.toFixed(1)} ถึง ${(u*CFG.mult).toFixed(1)} · 2 = > ${(u*CFG.mult).toFixed(1)} ng/L`;}
+ else $("tnote").textContent="เลือกเพศก่อน ระบบจะแสดงเกณฑ์ hs-TnI ที่ใช้";
+ setPressed();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.key){const k=b.dataset.key;state[k]=k==="sex"?b.dataset.value:Number(b.dataset.value);update()}
+ if(b.dataset.array){state[b.dataset.array][Number(b.dataset.index)]=b.dataset.value==="1";update()}
+});
+$("age").addEventListener("input",e=>{state.age=e.target.value;update()});
+$("tn").addEventListener("input",e=>{state.tn=e.target.value.replace(",","." );update()});
+$("reset").addEventListener("click",()=>{
+ state.sex=null;state.age="";state.tn="";state.h=null;state.e=null;
+ state.rf.fill(null);state.risk.fill(null);state.dis.fill(null);
+ $("age").value="";$("tn").value="";update();window.scrollTo({top:0,behavior:"smooth"});
+});
+$("print").addEventListener("click",()=>window.print());
+update();
+</script>
+</body>
+</html>
